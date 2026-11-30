@@ -1,4 +1,4 @@
-# Cucina Lampo: server online
+# Auto Cucina: server online
 
 Questo pacchetto fa due cose:
 
@@ -44,7 +44,7 @@ Poi uno dei due preme **Crea una stanza** e dice il codice all'altro, che lo scr
 
 L'app è il gioco (`index.html`) dentro una finestra a tutto schermo, con l'icona del cappello e del lampo.
 
-- **Installarla.** Copia `CucinaLampo.apk` sul telefono e aprilo. Se avevi una versione firmata con un'altra chiave, Android rifiuta l'aggiornamento: disinstalla prima la vecchia app (si perdono record e indirizzo del server salvati).
+- **Installarla.** Copia `AutoCucina.apk` sul telefono e aprilo. Se avevi una versione firmata con un'altra chiave, Android rifiuta l'aggiornamento: disinstalla prima la vecchia app (si perdono record e indirizzo del server salvati).
 - **Ricostruirla** dopo aver cambiato il gioco, su Ubuntu o Debian:
 
   ```bash
@@ -52,5 +52,5 @@ L'app è il gioco (`index.html`) dentro una finestra a tutto schermo, con l'icon
   ./android/build.sh
   ```
 
-  Il risultato è `android/CucinaLampo.apk`. La chiave di firma è `android/lampo.keystore`: se manca, lo script ne crea una nuova. Tienila da parte e non caricarla su GitHub: gli aggiornamenti si installano sopra l'app solo se firmati con la stessa chiave.
+  Il risultato è `android/AutoCucina.apk`. La chiave di firma è `android/lampo.keystore`: se manca, lo script ne crea una nuova. Tienila da parte e non caricarla su GitHub: gli aggiornamenti si installano sopra l'app solo se firmati con la stessa chiave.
 - **Cambiare l'icona.** Il disegno sta in `index.html` (funzione `drawIcon`). Dopo averlo cambiato, `node android/icone.js` rigenera le immagini in `android/res` (serve Playwright).

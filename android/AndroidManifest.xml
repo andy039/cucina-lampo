@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="it.trattoria.lampo"
-    android:versionCode="15"
-    android:versionName="3.2">
+    android:versionCode="16"
+    android:versionName="3.3">
 
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="28" />
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
-        android:label="Cucina Lampo"
+        android:label="Auto Cucina"
         android:icon="@mipmap/ic_launcher"
         android:theme="@style/Lampo"
         android:allowBackup="true">

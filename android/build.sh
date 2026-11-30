@@ -1,5 +1,5 @@
 #!/bin/bash
-# Costruisce l'app Android android/CucinaLampo.apk con dentro l'index.html del gioco.
+# Costruisce l'app Android android/AutoCucina.apk con dentro l'index.html del gioco.
 #
 # Serve (su Ubuntu/Debian):
 #   sudo apt install aapt apksigner zipalign dalvik-exchange android-sdk-platform-23 default-jdk zip
@@ -41,10 +41,10 @@ if [ ! -f "$KEYSTORE" ]; then
   keytool -genkeypair -keystore "$KEYSTORE" -alias lampo -keyalg RSA -keysize 2048 -validity 10000 \
     -dname "CN=Cucina Lampo, O=Cucina Lampo, C=IT" -storepass "$KS_PASS" -keypass "$KS_PASS" 2>/dev/null
 fi
-apksigner sign --ks "$KEYSTORE" --ks-pass "pass:$KS_PASS" --key-pass "pass:$KS_PASS" --out CucinaLampo.apk "$OUT/aligned.apk"
-rm -f CucinaLampo.apk.idsig
+apksigner sign --ks "$KEYSTORE" --ks-pass "pass:$KS_PASS" --key-pass "pass:$KS_PASS" --out AutoCucina.apk "$OUT/aligned.apk"
+rm -f AutoCucina.apk.idsig
 
 echo "5/5 controllo"
-apksigner verify CucinaLampo.apk
-aapt2 dump badging CucinaLampo.apk | grep -E "^package|application-icon-(160|640)|^application:"
-echo "Fatto: android/CucinaLampo.apk"
+apksigner verify AutoCucina.apk
+aapt2 dump badging AutoCucina.apk | grep -E "^package|application-icon-(160|640)|^application:"
+echo "Fatto: android/AutoCucina.apk"

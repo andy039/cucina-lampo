@@ -4,12 +4,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Cucina Lampo">
+<meta name="apple-mobile-web-app-title" content="Auto Cucina">
 <meta name="theme-color" content="#1c1f1b">
 <link rel="apple-touch-icon" id="ticon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Cucina Lampo</title>
+<title>Auto Cucina</title>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: servizio di corsa, caldo, un po' sfacciato
@@ -42,7 +42,10 @@ canvas#cv{touch-action:none;border-radius:14px;display:block;box-shadow:0 10px 3
 .use{width:104px;height:104px;border-radius:50%;background:var(--acc);color:#fff;font-size:20px;touch-action:none;box-shadow:0 3px 0 #8e2a1e;flex:none;padding:0}
 .rot{display:none;width:64px;height:64px;border-radius:50%;background:#e0a33a;color:#1c1f1b;box-shadow:0 3px 0 #9a6c1c;flex:none;padding:0;margin-left:auto;margin-right:14px;align-items:center;justify-content:center;touch-action:none}
 .rot:active{transform:translateY(2px);box-shadow:0 1px 0 #9a6c1c}
-body.canrot .rot{display:flex}
+body.canrot #rot0,body.canflt #flt0{display:flex}
+.rot.flt{background:#2f6db3;color:#fff;box-shadow:0 3px 0 #1f4a7d;margin-right:8px}
+body.canrot .rot.flt{margin-right:8px}
+body.canflt:not(.canrot) .rot.flt{margin-right:14px}
 .use:active{transform:translateY(2px);box-shadow:0 1px 0 #8e2a1e}
 .use.b{background:#2f6db3;box-shadow:0 3px 0 #1f4a7d}.use.b:active{box-shadow:0 1px 0 #1f4a7d}
 .pad.b i{background:#9cc0ea}
@@ -113,17 +116,17 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 <div id="wrap"><canvas id="cv"></canvas></div>
 <div id="hint">Pad per muoverti, Usa davanti a una postazione</div>
 <div id="prepbar"><button class="sec" id="toShop">Negozio</button><button class="pri" id="openDay">Apri il giorno 2</button></div>
-<div class="bar" id="ctrl"><div class="pad" id="pad0"><i></i></div><button class="rot" id="rot0" aria-label="Ruota il nastro"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button><button class="use" id="use0">Usa</button><button class="use b p2" id="use1">Usa</button><div class="pad b p2" id="pad1"><i></i></div></div>
+<div class="bar" id="ctrl"><div class="pad" id="pad0"><i></i></div><button class="rot flt" id="flt0" aria-label="Filtro"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button><button class="rot" id="rot0" aria-label="Ruota il nastro"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button><button class="use" id="use0">Usa</button><button class="use b p2" id="use1">Usa</button><div class="pad b p2" id="pad1"><i></i></div></div>
 
 
 <div class="ov on" id="start"><div class="hero">
   <canvas id="logo" aria-hidden="true"></canvas>
-  <h1>Cucina Lampo</h1>
+  <h1>Auto Cucina</h1>
   <button class="pri" id="startPlay">Gioca</button>
 </div></div>
 
 <div class="ov" id="menu"><div class="card">
-  <h1>Cucina Lampo</h1>
+  <h1>Auto Cucina</h1>
   <p>Cucina, servi, lava i piatti. Ogni giorno arrivano più clienti e nuove ricette, senza fine.</p>
   <h3>Locale</h3>
   <div id="locs"></div>
@@ -188,7 +191,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 <script>
 {
 const W=8,H=12,KR=5,EX=4,EY=11,DX=5,PASS=[[2,5],[3,5]];   // cucina: righe 0-4, sala: righe 5-11. Tra le due un muro sottile con la porta nella colonna DX e due passavivande che sporgono in sala
-const D4=[[1,0],[-1,0],[0,1],[0,-1]];
+const D4=[[1,0],[-1,0],[0,1],[0,-1]],D8=[...D4,[1,1],[1,-1],[-1,1],[-1,-1]];
 const $=id=>document.getElementById(id);
 const cv=$('cv'),MAINX=cv.getContext('2d');
 let X=MAINX,TS=40,DPR=1;
@@ -241,7 +244,7 @@ const walk=(x,y)=>inB(x,y)&&!grid[y][x];
 function rebuildGrid(){grid=Array.from({length:H},()=>Array(W).fill(null));for(const s of S)grid[s.y][s.x]=s;}
 /* il muro sottile separa la riga KR-1 (cucina) dalla riga KR (sala), tranne nella colonna della porta */
 const wallBetween=(x,y,nx,ny)=>x===nx&&Math.min(y,ny)===KR-1&&Math.max(y,ny)===KR&&x!==DX;
-function setKitchen(){RES=new Set();for(const [x,y] of PASS)RES.add(x+','+(y-1));}   // davanti ai passavivande (lato cucina) resta libero; davanti alla porta si può mettere roba
+function setKitchen(){RES=new Set();}   // nessuna casella riservata: si può mettere roba anche davanti a porta e passavivande
 /* si parte dall'ingresso (sala) e dalle caselle della cucina davanti ai passavivande: se la porta è bloccata
    cucina e sala diventano due zone separate, collegate solo dai passavivande */
 function flood(seeds){
@@ -251,14 +254,13 @@ function flood(seeds){
 }
 const doorOpen=()=>flood([[EX,EY]]).has(DX+','+(KR-1));
 function reach(){
-  const seen=flood([[EX,EY],...PASS.map(([x,y])=>[x,y-1]).filter(([x,y])=>walk(x,y))]),q=[];
+  const seen=flood([[EX,EY],...PASS.map(([x,y])=>[x,y-1]),...chefs.map(c=>[Math.floor(c.cx),Math.floor(c.cy)])].filter(([x,y])=>walk(x,y))),q=[];
   while(q.length){const [x,y]=q.shift();for(const [dx,dy] of D4){const nx=x+dx,ny=y+dy,k=nx+','+ny;if(walk(nx,ny)&&!wallBetween(x,y,nx,ny)&&!seen.has(k)){seen.add(k);q.push([nx,ny]);}}}
   return {seen,ok:S.every(s=>D4.some(([dx,dy])=>{const nx=s.x+dx,ny=s.y+dy;return seen.has(nx+','+ny)&&(s.fixed||!wallBetween(s.x,s.y,nx,ny));}))};
 }
 /* la disposizione va bene se si arriva a ogni oggetto, ai passavivande dal lato cucina e nessun cuoco resta chiuso o schiacciato */
 function layoutOk(){
   const r=reach();if(!r.ok)return false;
-  if(!G.online&&!doorOpen())return false;   // da solo bisogna poter passare dalla porta per servire
   for(const k of RES){const [x,y]=k.split(',').map(Number);if(inB(x,y)&&!r.seen.has(k))return false;}
   for(const c of chefs){if(hits(c.cx,c.cy)||!r.seen.has(Math.floor(c.cx)+','+Math.floor(c.cy)))return false;}
   return true;
@@ -270,7 +272,7 @@ function freeCell(t,x,y){
 }
 function prefCells(t){
   const L=[];
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(freeCell(t,x,y)&&!(x===DX&&(y===KR-1||y===KR))){   // il gioco da solo non blocca mai la porta
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(freeCell(t,x,y)&&!(x===DX&&(y===KR-1||y===KR))&&!PASS.some(p=>p[0]===x&&p[1]-1===y)){   // il gioco da solo non blocca mai porta e passavivande
     const side=x===0||x===W-1;
     L.push([x,y,salaType(t)?y:t==='counter'?(KR-1-y)*10+Math.abs(x-3.5):(y===0?0:side?1:3)*10+y+Math.abs(x-3.5)*.1]);
   }
@@ -452,11 +454,13 @@ function input(i){
 }
 function facing(chef){
   const tx=Math.floor(chef.cx),ty=Math.floor(chef.cy);let best=null,bs=-9;
-  for(const [dx,dy] of D4){
-    const s=stAt(tx+dx,ty+dy);if(!s||(!s.fixed&&wallBetween(tx,ty,tx+dx,ty+dy)))continue;
-    const dot=dx*chef.fx+dy*chef.fy,gap=dx?Math.abs(tx+.5+dx*.5-chef.cx):Math.abs(ty+.5+dy*.5-chef.cy);
-    if(dot<-.2&&gap>.3)continue;
-    const sc=dot*2-gap;if(sc>bs){bs=sc;best=s;}
+  const fl=Math.hypot(chef.fx,chef.fy)||1;
+  for(const [dx,dy] of D8){
+    const s=stAt(tx+dx,ty+dy);if(!s)continue;
+    if(!s.fixed&&(dx===0?wallBetween(tx,ty,tx,ty+dy):dy!==0&&(ty+dy<KR)!==(ty<KR)))continue;   // niente attraverso il muro
+    const vx=tx+dx+.5-chef.cx,vy=ty+dy+.5-chef.cy,d=Math.hypot(vx,vy),dot=(vx*chef.fx+vy*chef.fy)/(d*fl);
+    if(dot<.35)continue;
+    const sc=dot*2-d*(dx&&dy?1.1:.8);if(sc>bs){bs=sc;best=s;}
   }
   return best;
 }
@@ -483,9 +487,22 @@ function rotate(i){
   s.dir=((s.dir||0)+1)%4;s.prog=0;sfx('ui');if(G.online)NET.snapT=0;
 }
 $('rot0').addEventListener('pointerdown',e=>{e.preventDefault();rotate(0);});
+/* filtro: con qualcosa in mano lo imposti su quella cosa, a mani vuote lo togli */
+function filter(i){
+  if(G&&G.guest){netSend({t:'flt'});return;}
+  const c=chefs[i];if(!c||!G||G.paused||!(G.running||G.prep)||c.carry)return;
+  const s=c.face;if(!s||(s.type!=='belt'&&s.type!=='arm'))return;
+  G.sayTo=i;try{
+    if(c.h){s.filt=itemKey(c.h);say('Filtro '+STN[s.type]+': solo '+itemName(c.h));}
+    else{s.filt=null;say('Filtro tolto: il '+STN[s.type]+' muove tutto. Per metterlo, tieni in mano la cosa giusta');}
+  }finally{G.sayTo=0;}
+  sfx('ui');if(G.online)NET.snapT=0;
+}
+$('flt0').addEventListener('pointerdown',e=>{e.preventDefault();filter(0);});
 addEventListener('keydown',e=>{keys[e.code]=true;
   if(e.code==='Space'||e.code==='KeyE'){e.preventDefault();use(0);}
   if(e.code==='KeyR'){e.preventDefault();rotate(0);}
+  if(e.code==='KeyF'){e.preventDefault();filter(0);}
   if(e.code==='Enter'||e.code==='ShiftRight'){e.preventDefault();use(G&&G.two?1:0);}});
 addEventListener('keyup',e=>{keys[e.code]=false;});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;padReset();});
@@ -494,12 +511,17 @@ document.addEventListener('touchmove',e=>{if(e.target.closest&&!e.target.closest
 /* ---------- automazione: nastri e bracci meccanici ---------- */
 const DIRS=[[1,0],[0,1],[-1,0],[0,-1]],BELT_T=.7,ARM_T=.55,ARM_RANGE=2;
 const clone=o=>JSON.parse(JSON.stringify(o));
+/* filtri: un nastro o un braccio col filtro muove solo quel tipo di cosa (un piatto conta con quello che ha sopra) */
+const itemKey=it=>it.k==='plate'?'plate'+(it.c.length?':'+[...it.c].sort().join('+'):''):it.k;
+const keyItem=k=>k.startsWith('plate')?{k:'plate',c:k.length>5?k.slice(6).split('+'):[]}:k==='impasto'?{k,c:[]}:k==='pizza'?{k,c:[]}:{k};
+const passes=(s,it)=>!s.filt||itemKey(it)===s.filt;
 const dirOf=c=>Math.abs(c.fx)>=Math.abs(c.fy)?(c.fx>=0?0:2):(c.fy>=0?1:3);
 // può ricevere questo oggetto? (senza cambiare niente)
 function accepts(t,it){
   if(!t||!it)return false;
   switch(t.type){
-  case 'counter':case 'belt':return !t.item||merge(clone(t.item),clone(it));
+  case 'counter':return !t.item||merge(clone(t.item),clone(it));
+  case 'belt':return passes(t,it)&&(!t.item||merge(clone(t.item),clone(it)));
   case 'proc':return !t.item&&!!RULES[t.p][it.k]&&!(it.k==='impasto'&&!it.c.length);
   case 'bin':return it.k!=='plate'&&it.k!=='dirty';
   case 'plates':return it.k==='plate'&&!it.c.length;
@@ -533,7 +555,7 @@ function automate(dt){
     // nastro vuoto: prende da quello che ha dietro (casse, banconi, cotture finite, piatti puliti); un lavello lava da solo e ci mette il piatto
     if(s.type==='belt'&&!s.item){const b=behind(s);
       if(b&&b.type==='sink'){if(b.n>0){b.prog+=dt/2;if(b.prog>=1){b.n--;b.prog=0;s.item={k:'plate',c:[]};s.prog=0;}}}
-      else if(b&&b.type!=='belt'&&b.type!=='arm'&&b.type!=='table'){const it=peek(b,false);if(it&&(b.type!=='crate'||accepts(stAt(s.x+DIRS[s.dir||0][0],s.y+DIRS[s.dir||0][1]),it))){s.item=takeFrom(b);s.prog=0;}}
+      else if(b&&b.type!=='belt'&&b.type!=='arm'&&b.type!=='table'){const it=peek(b,false);if(it&&passes(s,it)&&(b.type!=='crate'||accepts(stAt(s.x+DIRS[s.dir||0][0],s.y+DIRS[s.dir||0][1]),it))){s.item=takeFrom(b);s.prog=0;}}
       continue;}
     if(s.type==='belt'&&s.item){
       s.prog=Math.min(1,s.prog+dt/BELT_T);
@@ -543,7 +565,7 @@ function automate(dt){
       s.t=(s.t||0)+dt;if(s.t<ARM_T)continue;s.t=0;
       const src=stAt(s.src[0],s.src[1]),dst=stAt(s.dst[0],s.dst[1]);
       if(s.item){if(accepts(dst,s.item)){putInto(dst,s.item);s.item=null;}}
-      else if(src&&src!==dst){const it=peek(src,dst&&dst.type==='bin');if(it&&accepts(dst,it))s.item=takeFrom(src);}
+      else if(src&&src!==dst){const it=peek(src,dst&&dst.type==='bin');if(it&&passes(s,it)&&accepts(dst,it))s.item=takeFrom(src);}
     }
   }
 }
@@ -561,14 +583,14 @@ function dropCheck(c){
   if(RES.has(x+','+y))return {x,y,why:'Lascia libero il passaggio davanti a porta e passavivande'};
   if(salaType(s.type)?!(y>=KR&&y<EY):y>=KR)return {x,y,why:salaType(s.type)?'Questo va in sala, lontano dall\'ingresso':'Questo va in cucina'};
   const ox=s.x,oy=s.y;s.x=x;s.y=y;S.push(s);rebuildGrid();const ok=layoutOk(),door=doorOpen();S.pop();rebuildGrid();s.x=ox;s.y=oy;
-  return ok?{x,y,ok:true}:{x,y,why:!door&&!G.online?'Da solo devi poter passare dalla porta per servire':'Così qualcosa resta irraggiungibile'};
+  return ok?{x,y,ok:true,warn:!door&&!G.online}:{x,y,why:'Così qualcosa resta irraggiungibile'};
 }
 function giveNext(){const h=chefs[0];if(h&&!h.carry&&G.give.length){h.carry=G.give.shift();h.h=null;}}
 function prepAct(c){
   if(c.carry&&c.carry.type==='arm'&&armStep(c))return;
   if(c.carry){
     const t=dropCheck(c);if(!t.ok)return say(t.why);
-    const s=c.carry;s.x=t.x;s.y=t.y;if(s.type==='belt')s.dir=dirOf(c);
+    const s=c.carry;s.x=t.x;s.y=t.y;if(s.type==='belt')s.dir=dirOf(c);if(t.warn)say('Attento: la porta è chiusa, da solo non potrai servire in sala');
     S.push(s);rebuildGrid();c.carry=null;c.sel=null;
     if(salaType(s.type))makeBg();
     if(c.i===0)giveNext();
@@ -1180,6 +1202,7 @@ function drawStation(s,now){
     break;
   case 'table':drawTable(s,px,py,u);break;
   }
+  if(s.filt){const bx=px+u*.82,by=py+u*.18;circ(bx,by+1,u*.17,'rgba(0,0,0,.3)');circ(bx,by,u*.17,'#2f6db3');circ(bx,by,u*.14,'#fbf9f4');X.save();X.translate(bx,by);X.scale(.42,.42);drawItem(keyItem(s.filt),0,0,u);X.restore();}
   if(s.item&&s.type!=='table'&&s.type!=='belt'&&s.type!=='arm'){
     X.save();X.translate(cx,cy-u*.03);if(s.type==='proc'&&s.p!=='board'&&s.p!=='oven')X.scale(.8,.8);if(s.p==='oven'){X.translate(0,u*.12);X.scale(.6,.6);}drawItem(s.item,0,0,u);X.restore();
   }
@@ -1274,8 +1297,8 @@ function draw(){
 }
 
 function hud(){
-  if(!G){document.body.classList.remove('canrot');return;}
-  {const me=chefs.find(c=>c.i===(G.guest?1:0));document.body.classList.toggle('canrot',!!(me&&!me.carry&&me.face&&me.face.type==='belt'&&(G.running||G.prep)));}
+  if(!G){document.body.classList.remove('canrot','canflt');return;}
+  {const me=chefs.find(c=>c.i===(G.guest?1:0)),f=me&&!me.carry&&(G.running||G.prep)&&me.face;document.body.classList.toggle('canrot',!!(f&&f.type==='belt'));document.body.classList.toggle('canflt',!!(f&&(f.type==='belt'||f.type==='arm')));}
   $('day').textContent='Giorno '+G.day;
   $('clock').style.width=(G.prep?100:Math.min(100,G.t/G.dayLen*100))+'%';
   $('coins').textContent=G.coins+' €';
@@ -1346,6 +1369,7 @@ function onNet(m){
       if(c&&m.t==='pos')pushSample(1,m.ts,c.cx,c.cy,c.fx,c.fy,c.walk,m.m);
       if(m.t==='use')use(1);}
     else if(m.t==='rot')rotate(1);
+    else if(m.t==='flt')filter(1);
   }
   else if(NET.role==='guest'){
     if(m.t==='snap')applySnap(m.d);
@@ -1357,9 +1381,9 @@ function onNet(m){
 $('mkRoom').addEventListener('click',()=>{auInit();netConnect({t:'create'});});
 $('joinRoom').addEventListener('click',()=>{auInit();const c=$('codeIn').value.trim().toUpperCase();if(c.length!==4)return netStatus('Il codice ha 4 lettere');netConnect({t:'join',code:c});});
 const r2=v=>Math.round(v*100)/100;
-function layoutKey(){return S.map(s=>[s.x,s.y,s.type,s.raw||'',s.p||'',s.seat||0,s.dir||0,s.src||'',s.dst||''].join(':')).join('|');}
-const stPack=s=>[s.x,s.y,s.type,s.raw||0,s.p||0,s.seat||0,s.fixed?1:0,s.dir||0,s.src||0,s.dst||0];
-const stUnpack=a=>mkStation({x:a[0],y:a[1],type:a[2],raw:a[3]||undefined,p:a[4]||undefined,seat:a[5],fixed:!!a[6],dir:a[7]||0,src:a[8]||null,dst:a[9]||null});
+function layoutKey(){return S.map(s=>[s.x,s.y,s.type,s.raw||'',s.p||'',s.seat||0,s.dir||0,s.src||'',s.dst||'',s.filt||''].join(':')).join('|');}
+const stPack=s=>[s.x,s.y,s.type,s.raw||0,s.p||0,s.seat||0,s.fixed?1:0,s.dir||0,s.src||0,s.dst||0,s.filt||0];
+const stUnpack=a=>mkStation({x:a[0],y:a[1],type:a[2],raw:a[3]||undefined,p:a[4]||undefined,seat:a[5],fixed:!!a[6],dir:a[7]||0,src:a[8]||null,dst:a[9]||null,filt:a[10]||null});
 function snapshot(){
   const ix=s=>s?S.indexOf(s):-1,lk=layoutKey(),d={};
   NET.full=(NET.full||0)-1;
@@ -1583,9 +1607,13 @@ function drawIcon(u,part){
   for(const [x,y,r] of [[-.15,-.08,.13],[.15,-.08,.13],[0,-.17,.15],[-.06,-.05,.12],[.07,-.05,.12]])circ(x*u,y*u,r*u,W1);
   if(!mono){circ(-u*.05,-u*.22,u*.05,'rgba(255,255,255,.9)');X.strokeStyle='#ddd7ca';X.lineWidth=u*.006;for(const x of [-.1,0,.1]){X.beginPath();X.moveTo(x*u,u*.02);X.lineTo(x*u,u*.14);X.stroke();}}
   X.restore();
-  X.save();X.translate(u*.7,u*.66);X.scale(u/487,u/487);X.beginPath();X.moveTo(20,-100);X.lineTo(-45,10);X.lineTo(0,10);X.lineTo(-20,100);X.lineTo(50,-15);X.lineTo(5,-15);X.closePath();X.lineJoin='round';
-  if(mono){X.globalCompositeOperation='destination-out';X.lineWidth=18;X.stroke();X.globalCompositeOperation='source-over';X.fillStyle=W1;X.fill();}
-  else{X.fillStyle='#e0533f';X.fill();X.lineWidth=10;X.strokeStyle='#1c1f1b';X.stroke();X.fill();}
+  // ruota dentata accanto al cappello
+  X.save();X.translate(u*.7,u*.66);X.rotate(.2);X.beginPath();
+  const n=8,R1=u*.17,R0=u*.128;
+  for(let i=0;i<n*4;i++){const a=i*Math.PI*2/(n*4),r=i%4===1||i%4===2?R1:R0;i?X.lineTo(Math.cos(a)*r,Math.sin(a)*r):X.moveTo(Math.cos(a)*r,Math.sin(a)*r);}
+  X.closePath();X.moveTo(u*.05,0);X.arc(0,0,u*.05,0,Math.PI*2,true);X.lineJoin='round';
+  if(mono){X.globalCompositeOperation='destination-out';X.lineWidth=u*.04;X.stroke();X.globalCompositeOperation='source-over';X.fillStyle=W1;X.fill('evenodd');}
+  else{X.lineWidth=u*.022;X.strokeStyle='#1c1f1b';X.stroke();X.fillStyle='#e0533f';X.fill('evenodd');X.fillStyle='rgba(255,255,255,.18)';X.beginPath();X.arc(0,0,u*.1,Math.PI*1.1,Math.PI*1.6);X.arc(0,0,u*.07,Math.PI*1.6,Math.PI*1.1,true);X.fill();}
   X.restore();
 }
 if(!SERVER_BUILTIN){try{$('ticon').href=iconCanvas(180,drawIcon).toDataURL('image/png');}catch(e){}}
